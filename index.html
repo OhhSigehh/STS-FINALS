@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>STS Finals Practice</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{--bg:#F3F6F5;--card:#fff;--ink:#16302B;--mute:#5B6E69;--line:#D5DFDC;--acc:#2F7D6B;--ok:#E3F3EC;--bad:#F8E4E0;--badink:#A23B28;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1A18;--card:#172522;--ink:#E4EEEB;--mute:#9BB0AA;--line:#2A3D39;--acc:#5BBFA5;--ok:#173A30;--bad:#3D1E19;--badink:#F0A090;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1A18;--card:#172522;--ink:#E4EEEB;--mute:#9BB0AA;--line:#2A3D39;--acc:#5BBFA5;--ok:#173A30;--bad:#3D1E19;--badink:#F0A090;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.9rem;line-height:1.2;margin:8px 0 4px}
+p.sub{color:var(--mute);margin:0 0 20px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:10px 0;display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);z-index:5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.bar span{flex:1;color:var(--mute)}
+button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:10px 18px;background:var(--acc);color:#fff;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button.ghost{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
+button:focus-visible,label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:16px 0}
+.q h3{font-size:1.05rem;margin:0 0 12px}
+.q small{display:block;color:var(--mute);margin-bottom:4px}
+label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer}
+label input{margin-top:5px;accent-color:var(--acc)}
+label.right{background:var(--ok);border-color:var(--acc)}
+label.wrong{background:var(--bad);border-color:var(--badink);color:var(--badink)}
+.score{background:var(--card);border:2px solid var(--acc);border-radius:12px;padding:18px;margin:16px 0;font-size:1.2rem}
+</style></head><body><main>
+<h1>STS Finals Practice</h1>
+<p class="sub">30 random questions. Every take reshuffles the questions and choices.</p>
+<div class="bar"><span id="prog"></span><button class="ghost" id="new">New take</button></div>
+<div id="score"></div><div id="quiz"></div>
+<button id="check">Check answers</button>
+</main>
+<script>
+const RAW=`9|Biodiversity is best defined as|The variety of all life forms on Earth|The number of animals in a forest|The study of soil|The total human population
+9|Which measures variation in habitats and communities in an area?|Ecological biodiversity|Genetic biodiversity|Species abundance|Species richness
+9|Species richness refers to|The number of different species in an area|The number of individuals per species|Variation of genes within a species|The size of a habitat
+9|Species abundance refers to|The number of individuals per species|The number of different species|The number of habitats|The number of breeds
+9|Many dog breeds within one species is an example of|Genetic biodiversity|Ecological biodiversity|Species richness|Biomimicry
+9|In 20 cats and 10 dogs, the species richness is|2|30|20|10
+9|Simpson's Diversity Index combines|Species richness and abundance|Habitat size and rainfall|Genes and breeds|Soil and water quality
+9|In Simpson's formula, N stands for|Total number of individuals|Number of species|Number per species|Number of habitats
+9|A Simpson's index closer to 1 means the ecosystem is|More diverse|Less diverse|Extinct|Polluted
+9|Simpson's index for 20 cats and 10 dogs is about|0.46|0.54|0.87|2.00
+9|Designing technology by copying nature is called|Biomimicry|Bioremediation|Biomagnification|Biotechnology
+9|About what percent of flowering plants are pollinated by animals?|87%|35%|50%|70%
+9|Animal-pollinated crops make up about what share of global food production?|35%|87%|10%|70%
+9|The greatest cause of biodiversity loss is|Human activity|Volcanic eruptions|Meteor strikes|Natural selection
+9|In 50 years, human consumption of natural resources rose by about|190%|50%|19%|500%
+9|Catching fish faster than they can reproduce is called|Overfishing|Bioremediation|Fortification|Biomagnification
+9|Agriculture uses roughly what share of fresh water?|70%|30%|10%|90%
+9|Plastic particles are found in about what share of seabirds?|90%|50%|20%|10%
+9|Dams harm freshwater biodiversity mainly by|Blocking fish migration and trapping sediment|Adding oxygen|Cooling the ocean|Creating new species
+9|Which is a cultural benefit of biodiversity?|Ecotourism and mental well-being|Soil formation|Pollination|Waste treatment
+9|Wetlands help by|Filtering water and recharging aquifers|Causing droughts|Releasing pesticides|Blocking rainfall
+9|WHO links biodiversity mainly to human|Nutrition and food production|Height|Eye color|Blood type
+9|The UN 2030 Agenda for Sustainable Development was launched in|2015|2000|2020|1992
+9|How many Sustainable Development Goals are there?|17|10|12|20
+9|Which is a biodiversity conservation organization?|World Wildlife Fund|NASA|OPEC|FIFA
+9|Pesticide concentration increasing up the food chain is called|Biomagnification|Bioremediation|Photosynthesis|Pollination
+9|In the food chain diagram, which had the highest pesticide level?|Great blue heron|Algae|Mayfly nymph|Water
+9|Kimchi is fermented mainly by|Lactic acid bacteria|Yeast only|Viruses|Algae
+9|Which personal action supports biodiversity?|Using less single-use plastic|Leaving lights on|Burning trash|Clearing gardens of all plants
+9|Destroying forests and wetlands worsens climate change because it|Releases greenhouse gases|Adds oxygen|Cools the soil|Increases rainfall
+10|GMO stands for|Genetically Modified Organism|General Medical Organism|Genome Mapped Object|Grown Marked Organism
+10|GMOs are mostly used in|Food crops|Cars|Electronics|Clothing dyes
+10|Golden Rice was engineered to produce|β-carotene (pro-vitamin A)|Vitamin C|Iron|Protein
+10|Golden Rice targets which deficiency?|Vitamin A|Vitamin D|Iodine|Calcium
+10|Golden Rice uses genes from daffodil and|Maize|Wheat|Papaya|Apple
+10|The Arctic Apple was modified for|Cosmetic preservation (less browning)|Pest resistance|Faster growth|Drought tolerance
+10|Adding vitamins and minerals to GMO food is called|Fortification|Bioremediation|Herbicide tolerance|Cloning
+10|Crops that survive weed killers have|Herbicide tolerance|Virus resistance|Fortification|Cosmetic preservation
+10|Plants modified to be toxic to crop-eating insects show|Pest resistance|Herbicide tolerance|Fortification|Bioremediation
+10|Which fruit is a known example of GM virus resistance?|Papaya|Banana|Mango|Durian
+10|Plants modified to clean polluted sites are used for|Bioremediation|Fortification|Paper production|Cloning
+10|Microorganisms modified to make enzymes are used in|Food processing and medicine|Building roads|Mining|Textile weaving
+10|Controlling the purity of hybrid GMO seeds is called|Control in fertility|Fortification|Bioremediation|Cross-pollination
+10|A primary purpose of GMOs is to|Improve desired characteristics|Remove all nutrients|Shorten shelf life|Increase pesticide use
+10|Which is a stated concern about GMOs?|Possible antibiotic resistance|Too much vitamin A|Lower farm costs|Longer shelf life
+10|Opponents argue genetic engineering is risky because|Long-term effects are still unknown|It is too old a science|It has been fully studied|It uses no DNA
+10|Dolly the sheep was the first|Cloned mammal|GMO crop|Test-tube baby|Stem cell donor
+10|Dolly was born in|Scotland|Japan|USA|Philippines
+10|Critics of cloning accused scientists of|Playing God|Wasting water|Stealing seeds|Hiding vaccines
+10|The main public issue on GMOs is that they are seen as|A violation of nature|Too cheap|Too colorful|Too slow to grow
+10|GMOs were introduced in the Philippines in the|1990s|1970s|2010s|1960s
+10|Executive Order No. 430 of 1990 created the|National Committee on Biosafety of the Philippines|DOST|Department of Agriculture|Bureau of Plant Industry
+10|The NCBP was tasked to|Develop guidelines on GMO use and release|Ban all crops|Build power plants|Manage forests
+10|Since 2002, at least how many GMO applications were approved by DA?|70|7|700|17
+10|In 2012, a GMO labeling bill was filed by|Rep. Teddy Casiño|Sen. Miriam Santiago|Pres. Fidel Ramos|Dr. Reynaldo Ebora
+10|In December 2015, the Supreme Court voided|DA Administrative Order No. 8, s. 2002|EO 430|JDC No. 1, s. 2016|The Clean Air Act
+10|Which document restored GMO rules in March 2016?|Joint Department Circular No. 1, s. 2016|EO 430|AO No. 8|RA 9003
+10|Which agency was NOT part of the 2016 Joint Department Circular?|DepEd|DOST|DENR|DOH
+10|The mandatory GMO labeling bill of 2004 was|Not passed by the Senate|Signed into law|Vetoed by the UN|Declared unconstitutional
+10|Some GMO crops are made to survive|Drought or heavy rains|Only snow|Only darkness|Salt-free soil only
+11|The basic unit of life is the|Cell|Atom|Gene|Organ
+11|Which is a reason stem cells are valuable?|They can repair damaged tissue|They never divide|They cannot specialize|They only exist in plants
+11|Stem cells can develop into|Highly specialized cells|Only skin cells|Viruses|Bacteria
+11|Embryonic stem cells come from the|Embryo|Bone marrow|Liver|Retina
+11|Amniotic fluid, placenta and umbilical cord are sources at the|Fetus stage|Adult stage|Infant stage only|Zygote stage
+11|Bone marrow stem cells are classified as|Adult stem cells|Embryonic stem cells|Fetal stem cells|Plant stem cells
+11|A disadvantage of embryonic stem cells is that they|Can develop into tumors|Never get rejected|Are easy to obtain ethically|Do not divide
+11|An advantage of adult stem cells is that they|Do not form tumors|Always get rejected|Require killing an embryo|Cannot be implanted
+11|With adult stem cell transplants, donor and recipient are|Not harmed|Always harmed|Both cloned|Genetically identical
+11|Stem cell gene therapy means|Transplanting stem cells into damaged tissue|Modifying crops|Cloning sheep|Making vaccines from viruses
+11|Which Philippine hospital is cited for keeping umbilical cords?|PGH|St. Luke's|The Medical City|Makati Med
+11|Umbilical cord stem cells are rich in|Red blood cells|Fat cells|Nerve cells|Bone cells
+11|Which disease may be treated with cord stem cells?|Leukemia|Common cold|Tooth decay|Sunburn
+11|Parkinson's, Huntington's and Alzheimer's are diseases of the|Nervous system|Skin|Digestive system|Bones
+11|Cord stem cells can replace tissue that is|Damaged or burned|Healthy|Artificial|Plastic
+11|A major access issue in stem cell therapy is that it|Mostly benefits the wealthy|Is free everywhere|Only treats animals|Has no cost
+11|Using stem cells to increase height is an ethical issue of|Modifying physical attributes|Informed consent only|Funding|Waste disposal
+11|Clinical trials must be done with|Proper patient consent|Secret patients|Animal votes|No records
+11|Grafting animal stem cells to patients is considered|A violation of medical ethics|Standard practice|Required by law|Fully safe
+11|Many religions hold that life begins at the|Zygote|Birth|First heartbeat|Adulthood
+11|The main ethical objection to embryonic stem cells is that it|May harm or kill the embryo|Costs too little|Uses adult cells|Is too slow
+11|IVF stands for|In Vitro Fertilization|Internal Vein Flow|Induced Viral Fusion|Initial Vital Formation
+11|Inconsistent research funding may cause scientists to|Discontinue research|Patent everything|Clone humans|Stop teaching
+11|Marginalized Filipinos are described as often relying on|Herbal medicine|Stem cell banks|Gene therapy|Private clinics
+11|The zygote is formed by the union of|Egg and sperm|Two eggs|Two liver cells|Blood and marrow
+12|Nanotechnology works with materials sized about|1 to 100 nm|1 to 10,000 nm|1 to 100 mm|100 to 1,000 µm
+12|The basic unit of nanotechnology is the|Nanomaterial|Molecular motor|Microchip|Cell
+12|Nanomaterials are also referred to as|Nanocrystals|Microbes|Macromolecules|Polymers
+12|Human cells range from about|5,000 to 20,000 nm|1 to 100 nm|10 to 50 nm|1 to 10 nm
+12|Compared with nanomaterials, human cells are|Much bigger|Much smaller|The same size|Invisible to microscopes
+12|Nanomaterials in water filters help by|Removing pathogens and impurities|Adding salt|Heating water|Coloring water
+12|Adding nanoparticles to polymers makes materials|More durable and resistant|Weaker|Heavier only|Radioactive
+12|Which industries benefit from stronger nano-materials?|Cars, airplanes and ships|Fishing only|Weaving|Poultry
+12|Nanomaterials are used in fiber optics for|Communication and internet|Cooking|Painting|Farming tools
+12|Nanoparticles can improve plastics'|Biodegradability and thermal properties|Weight only|Smell|Taste
+12|Nanotech in energy is used in|Solar cells|Coal mining|Oil drilling|Firewood
+12|Nanotech helps fight pollution by|Detecting air contaminants|Burning plastics|Releasing smoke|Adding pesticides
+12|Which is a challenge of nanotechnology?|It is expensive and complex|It is too large|It is fully visible|It needs no research
+12|A social concern is that nanotech may|Reduce human labor in factories|Increase manual farming|End electronics jobs entirely|Ban computers
+12|Nanomaterials may harm wildlife because they|Are tiny and can be eaten unseen|Are too heavy|Glow in the dark|Are magnetic
+12|Nanotech's security use cited in the lesson is|CCTV cameras|Fireworks|Tanks|Sirens
+12|Nanotechnologists aim NOT to apply nanotech to|Nuclear weapons|Medicine|Solar energy|Water filters
+12|Who cited the DOST nanotech targets in 2017?|Lacsamana|Drexler|Crichton|Nikalje
+12|Dr. Reynaldo Ebora was from the|PCASTRD|NASA|WHO|DENR
+12|Which is a DOST nanotech target?|ICT and semiconductors|Coal power|Logging|Deep-sea mining
+12|DOST nanotech test kits target diseases like|Filariasis and malaria|Flu and colds|Acne|Myopia
+12|The "grey goo" scenario comes from the novel|Prey|Jurassic Park|Frankenstein|1984
+12|Prey was written by|Michael Crichton|Eric Drexler|Isaac Asimov|H.G. Wells
+12|"Grey goo" describes|Self-replicating nanobots overrunning the world|Polluted rivers|Volcanic ash|Oil spills
+12|Engines of Creation was written by|Eric Drexler|Michael Crichton|Richard Feynman|Albert Einstein
+12|Engines of Creation appeared in the|Late 1980s|1950s|2010s|1920s
+12|"Taking a lead from nature" in nanotech means using|Soft materials and molecular motors|Steel gears|Bigger machines|Coal fuel
+12|MEMS stands for|Microelectromechanical systems|Molecular energy storage|Mini electronic memory|Macro engine systems
+12|Shrinking MEMS to the nanoscale gives|NEMS|GMOs|SDGs|LEDs
+12|Linking molecular biology with nanotechnology is|Bionanotechnology|Biomimicry|Bioremediation|Biogas
+12|New tech predictions tend to overestimate impact in the|First 10 years|First 75 years|First century|Never
+12|Long-term (50–75 years) predictions tend to|Underestimate impact|Overestimate impact|Be exact|Be ignored
+13|Climate change is driven by greenhouse gases and|Burning of fossil fuels|Planting trees|Recycling|Solar panels
+13|In the Philippines, El Niño usually brings|Drought and drier conditions|Heavy flooding|Snow|Cooler summers
+13|In the Philippines, La Niña usually brings|Heavier rains and flooding|Severe drought|Snowfall|No rain at all
+13|El Niño and La Niña start from changes in the|Pacific Ocean and atmosphere|Atlantic Ocean only|Arctic ice|Sahara Desert
+13|Typhoon Ondoy struck in|2009|2013|2001|2019
+13|Which is a natural contributor to climate change?|Volcanic ash|Car exhaust|Factory smoke|Deforestation
+13|Perihelion is when Earth is|Closest to the sun|Farthest from the sun|Closest to the moon|At the equinox
+13|Earth reaches perihelion around early|January|July|April|October
+13|Which human activity is a cause of climate change?|Cutting down trees|Planting mangroves|Using bikes|Composting
+13|In physics, energy is the|Ability to do work|Speed of light|Mass of objects|Force of gravity
+13|For environmentalists, energy means|Resources|Speed|Weight|Heat only
+13|Which is a renewable resource?|Wind|Coal|Petroleum|Metals
+13|Which is a non-renewable resource?|Coal|Sunlight|Water|Grasses
+13|Fossil fuels are formed in the|Earth's crust|Atmosphere|Ocean surface|Sun
+13|Gas harvested from animal manure is|Biogas|Petroleum|Natural uranium|Hydrogen
+13|A device that turns manure into biogas is a|Biodigester|Turbine|Reactor|Solar cell
+13|Biomass ethanol can be made from|Sugar, starch or cellulose|Uranium|Coal|Salt water
+13|Which is a UN goal against climate change?|Protecting water and forests|Increasing coal use|Ending recycling|Draining wetlands
+13|The 4Rs listed with the UN goals include|Reduce, reuse, recycle, upcycle|Read, write, run, rest|Rain, river, rock, root|Repair, rent, resell, rush
+13|Geothermal energy uses|Heat from the earth|Wind|Ocean tides|Sunlight
+13|Geothermal power is common near|Volcanoes|Deserts|Glaciers|Cities only
+13|Wind turbines convert|Kinetic energy to electrical energy|Heat to light|Chemical to nuclear|Light to sound
+13|The Bangui windmills are in|Ilocos Norte|Cebu|Davao|Batangas
+13|Solar panels generate electricity using|Solar cells|Uranium rods|Steam from coal|Tides
+13|Hydropower comes from|Falling water from a height|Burning wood|Splitting atoms|Wind
+13|Tidal and wave energy uses|Ocean currents turning turbines|Volcano heat|Coal steam|Sunlight
+13|Nuclear power generates electricity through|Fission of uranium|Burning coal|Wind|Tides
+13|Countries like Japan and South Korea use nuclear partly because they|Import fossil fuels|Have huge oil fields|Have no electricity|Ban solar
+13|The Fukushima disaster happened on|March 11, 2011|April 26, 1986|March 28, 1979|July 1, 2016
+13|Fukushima was triggered by|An earthquake and tsunami|Worker sabotage|A meteor|A typhoon
+13|The Chernobyl explosion happened on|April 26, 1986|March 11, 2011|March 28, 1979|June 30, 1990
+13|Chernobyl is in what is now|Ukraine|Russia|Japan|Germany
+13|Chernobyl was mainly caused by|Negligence and lack of safety measures|A tsunami|An earthquake|A volcano
+13|Three Mile Island is in|Pennsylvania, USA|Ukraine|Japan|Scotland
+13|The Three Mile Island accident was caused by|Human failure causing a coolant leak|A tsunami|A typhoon|A meteor
+13|A key disadvantage of nuclear power is|Radioactive waste and accident risk|Too little output|High carbon emissions|Needs wind
+13|A key advantage of geothermal energy is|Steady power day and night|Works anywhere|No drilling needed|Free to build
+13|A disadvantage of hydropower dams is|Displacing communities and harming rivers|Too much smoke|Radioactive waste|Needs sunlight
+13|The main drawback of fossil fuels is|Pollution and climate change|They are renewable|They are hard to burn|They make no energy
+13|A disadvantage of solar power is|It depends on weather and needs storage|It pollutes the air|It runs out|It is radioactive
+13|Turning off unused appliances is a way to|Conserve energy|Waste energy|Make biogas|Produce uranium`;
+const BANK=RAW.trim().split("\n").map(l=>{const p=l.split("|");return{l:p[0],q:p[1],a:p[2],o:p.slice(2)}});
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const L="ABCD";let take=[];
+const $=id=>document.getElementById(id);
+function upd(){const n=document.querySelectorAll("#quiz input:checked").length;$("prog").textContent=`${n} of ${take.length} answered`}
+function start(){
+ take=sh(BANK).slice(0,30).map(x=>({...x,o:sh(x.o)}));
+ $("score").innerHTML="";$("check").disabled=false;
+ $("quiz").innerHTML=take.map((x,i)=>`<div class="q"><small>Question ${i+1} · Lesson ${x.l}</small><h3>${x.q}</h3>${x.o.map((o,k)=>`<label><input type="radio" name="q${i}" value="${k}"><span>${L[k]}. ${o}</span></label>`).join("")}</div>`).join("");
+ upd();window.scrollTo(0,0)}
+function check(){
+ let s=0;
+ take.forEach((x,i)=>{const sel=document.querySelector(`input[name=q${i}]:checked`);
+  document.querySelectorAll(`input[name=q${i}]`).forEach(inp=>{const t=x.o[+inp.value]===x.a;inp.disabled=true;
+   if(t)inp.parentNode.classList.add("right");else if(inp.checked)inp.parentNode.classList.add("wrong")});
+  if(sel&&x.o[+sel.value]===x.a)s++});
+ const pct=Math.round(s/take.length*100);
+ $("score").innerHTML=`<div class="score">You scored <b>${s} / ${take.length}</b> (${pct}%). Correct answers are highlighted in green. Tap “New take” for a fresh set.</div>`;
+ $("check").disabled=true;window.scrollTo(0,0)}
+$("quiz").addEventListener("change",upd);$("new").onclick=start;$("check").onclick=check;start();
+</script></body></html>
